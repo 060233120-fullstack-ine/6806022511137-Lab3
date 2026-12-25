@@ -23,12 +23,54 @@
 //   3. หลังเรียนช่วง F: ย้าย useEffect จากข้อ 1 ไปไว้ที่ src/hooks/useDocumentTitle.ts
 
 // ผู้ยืมของแอปนี้ ลบ // ข้างหน้าเมื่อเริ่ม CP2
-// const USER_ID = "ก้อง";
+const USER_ID = "ก้อง";
+import { useState } from "react";
+import type { Equipment } from "./types";
+import { loadItems, saveItems } from "./data/store";
+import {
+  listAvailable,
+  borrowItem,
+  returnItem,
+  removeItem
+} from "./domain/borrowRules";
+import { EquipmentList } from "./components/EquipmentList";
+
 
 export default function App() {
-  return (
+  const [items, setItems] = useState<Equipment[]>(loadItems);
+
+  const handleBorrow = (id: number): void => {
+  const next = borrowItem(items, id, USER_ID);
+  setItems(next);
+  saveItems(next);
+};
+
+const handleReturn = (id: number): void => {
+  const next = returnItem(items, id);
+  setItems(next);
+  saveItems(next);
+};
+
+const handleRemove = (id: number): void => {
+  const next = removeItem(items, id);
+  setItems(next);
+  saveItems(next);
+};
+
+    return (
     <main>
       <h1>ระบบยืม-คืนอุปกรณ์</h1>
+
+      <p>
+        มีอุปกรณ์ {items.length} รายการ · ว่าง {listAvailable(items).length}
+      </p>
+
+      <EquipmentList
+        items={items}
+        onBorrow={handleBorrow}
+        onReturn={handleReturn}
+        onRemove={handleRemove}
+      />
     </main>
   );
 }
