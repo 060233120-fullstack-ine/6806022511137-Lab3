@@ -36,11 +36,16 @@ import {
   addItem
 } from "./domain/borrowRules";
 import { EquipmentList } from "./components/EquipmentList";
-
+import { useDocumentTitle } from "./hooks/useDocumentTitle";
 
 export default function App() {
   const [items, setItems] = useState<Equipment[]>(loadItems);
   const [message, setMessage] = useState("");
+  const [open, setOpen] = useState(true);
+ 
+ const availableCount = listAvailable(items).length;
+ 
+ useDocumentTitle(`ว่าง ${availableCount} ชิ้น`);
 
   const handleBorrow = (id: number): void => {
   try {
@@ -91,8 +96,11 @@ const handleAdd = (name: string): boolean => {
         มีอุปกรณ์ {items.length} รายการ · ว่าง {listAvailable(items).length}
       </p>
 
-      <AddForm onAdd={handleAdd} />
-
+      <button onClick={() => setOpen(!open)}>
+        {open ? "ซ่อนฟอร์ม" : "เปิดฟอร์ม"}
+        </button>
+        {open && <AddForm onAdd={handleAdd} />}
+        
       {message && <p role="alert">{message}</p>}
 
       <EquipmentList
