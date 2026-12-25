@@ -27,34 +27,60 @@ const USER_ID = "ก้อง";
 import { useState } from "react";
 import type { Equipment } from "./types";
 import { loadItems, saveItems } from "./data/store";
+import { AddForm } from "./components/AddForm";
 import {
   listAvailable,
   borrowItem,
   returnItem,
-  removeItem
+  removeItem,
+  addItem
 } from "./domain/borrowRules";
 import { EquipmentList } from "./components/EquipmentList";
 
 
 export default function App() {
   const [items, setItems] = useState<Equipment[]>(loadItems);
+  const [message, setMessage] = useState("");
 
   const handleBorrow = (id: number): void => {
-  const next = borrowItem(items, id, USER_ID);
-  setItems(next);
-  saveItems(next);
+  try {
+    const next = borrowItem(items, id, USER_ID);
+    setItems(next);
+    saveItems(next);
+    setMessage("");
+  } catch (error) {
+    setMessage(error instanceof Error ? error.message : "เกิดข้อผิดพลาด");
+  }
 };
 
 const handleReturn = (id: number): void => {
-  const next = returnItem(items, id);
-  setItems(next);
-  saveItems(next);
+  try {
+    const next = returnItem(items, id);
+    setItems(next);
+    saveItems(next);
+    setMessage("");
+  } catch (error) {
+    setMessage(error instanceof Error ? error.message : "เกิดข้อผิดพลาด");
+  }
 };
 
 const handleRemove = (id: number): void => {
   const next = removeItem(items, id);
   setItems(next);
   saveItems(next);
+};
+
+const handleAdd = (name: string): boolean => {
+  try {
+    const next = addItem(items, name);
+    setItems(next);
+    saveItems(next);
+    setMessage("");
+    return true;
+  } catch (error) {
+    setMessage(error instanceof Error ? error.message : "เกิดข้อผิดพลาด");
+    return false;
+  }
 };
 
     return (
@@ -64,6 +90,10 @@ const handleRemove = (id: number): void => {
       <p>
         มีอุปกรณ์ {items.length} รายการ · ว่าง {listAvailable(items).length}
       </p>
+
+      <AddForm onAdd={handleAdd} />
+
+      {message && <p role="alert">{message}</p>}
 
       <EquipmentList
         items={items}
